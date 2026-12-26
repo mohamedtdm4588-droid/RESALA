@@ -21,7 +21,7 @@ set:()=>html(`<div class="k">الثيم</div>${btns(TH.map(t=>t[0]),'setTh')}<di
 })[p]()}
 const setTh=i=>{S.th=i;save();theme();go('set')};
 const zopen=i=>html(`<h2>${AZKAR[i].c}</h2>`+AZKAR[i].i.map(z=>`<div class="k">${z[0]}<br><button onclick="this.dataset.n=(+this.dataset.n||0)+1;this.textContent=this.dataset.n+' / ${z[1]}'">0 / ${z[1]}</button> <button onclick="play(zaudio('${z[2]}'))">استماع</button></div>`).join(''));
-const surah=i=>html(`<h2>سورة ${QURAN[i][0]}</h2><div class="k q">${QURAN[i][1].map((v,n)=>`${v} ﴿${(n+1).toLocaleString('ar-EG')}﴾`).join(' ')}</div>`);
+const surah=i=>html(`<h2>${QURAN[i][0]}</h2><div class="k q">${QURAN[i][1].map((v,n)=>`${v} ﴿${(n+1).toLocaleString('ar-EG')}﴾`).join(' ')}</div>`);
 let RE=[];
 async function quran(){html('جاري تحميل القراء…');try{
  if(!RE.length){const d=await (await fetch('https://mp3quran.net/api/v3/reciters?language=ar')).json();
