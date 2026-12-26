@@ -1,0 +1,53 @@
+const $=s=>document.querySelector(s),au=$('#au'),N=window.Capacitor?.Plugins||{},mobile=!!window.Capacitor?.isNativePlatform?.();
+const S=Object.assign({th:0,mins:5,city:0,count:0,dh:true},JSON.parse(localStorage.s||'{}')),save=()=>localStorage.s=JSON.stringify(S);
+const TH=[['أخضر','#06291f','#0d3d2d','#f3d27a','#fff',0],['أبيض','#f6f2e9','#fff','#14285a','#14285a',1],['كحلي','#081238','#14245a','#f3d27a','#fff',2],['بني','#3a1f0e','#5a341a','#f0c478','#fff',3],['بنفسجي','#24063a','#43105f','#f3d27a','#fff',0],['أسود وذهبي','#0c0c0a','#1c1b14','#e8c15c','#fff',0],['بيج','#efe3cc','#fbf5e8','#5a2f12','#3a1f0e',3],['فيروزي','#04302f','#0a4745','#f3d27a','#fff',2]];
+const CITY=[['القاهرة',30.04,31.24],['الإسكندرية',31.2,29.92],['المنصورة',31.04,31.38],['طنطا',30.79,31],['أسيوط',27.18,31.18],['الأقصر',25.69,32.64],['أسوان',24.09,32.9],['مكة',21.42,39.83],['المدينة',24.47,39.61]];
+const PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+const SHORT=['سبحان الله وبحمده','سبحان الله العظيم','لا إله إلا الله','الحمد لله','الله أكبر','أستغفر الله وأتوب إليه','لا حول ولا قوة إلا بالله','اللهم صل وسلم على نبينا محمد'];
+const zaudio=f=>`https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/${f}.mp3`;
+function theme(){const t=TH[S.th];['b','c','a','t'].forEach((k,i)=>document.body.style.setProperty('--'+k,t[i+1]))}
+function play(u){au.onended=null;au.src=u;au.play().catch(()=>{})}
+const btns=(a,f)=>`<div class="g">${a.map((x,i)=>`<button onclick="${f}(${i})">${x}</button>`).join('')}</div>`;
+const html=h=>{$('#v').innerHTML=h;scrollTo(0,0)};
+const MENU=[['azkar','الأذكار'],['had','الأحاديث'],['mus','المصحف (قراءة)'],['quran','مشغل القرآن'],['pray','مواقيت الصلاة'],['teb','السبحة']];
+function go(p){({
+home:()=>html(`<img id="banner" src="h${TH[S.th][5]}.jpg">`+`<div class="g">${MENU.map(m=>`<button onclick="go('${m[0]}')">${m[1]}</button>`).join('')}</div>`),
+azkar:()=>html(btns(AZKAR.map(c=>c.c),'zopen')),
+had:()=>html(HADITH.map((h,i)=>`<div class="k"><b>${i+1}. ${h[0]}</b><br>${h[1]}<br><small>صحيح البخاري</small></div>`).join('')),
+mus:()=>html(btns(QURAN.map((s,i)=>(i+1)+'. '+s[0]),'surah')),
+quran,pray,
+teb:()=>html(`<div class="k" style="text-align:center"><select>${SHORT.map(z=>`<option>${z}`).join('')}</select><h1 id="n">${S.count}</h1><button style="width:200px;height:200px;border-radius:50%" onclick="S.count++;save();$('#n').textContent=S.count;navigator.vibrate?.(30)">سبّح</button><br><button onclick="S.count=0;save();go('teb')">تصفير</button></div>`),
+set:()=>html(`<div class="k">الثيم</div>${btns(TH.map(t=>t[0]),'setTh')}<div class="k">تذكير الذكر كل <input type="number" min="1" value="${S.mins}" onchange="S.mins=Math.max(1,+this.value||5);save();timers()"> دقيقة <label><input type="checkbox" ${S.dh?'checked':''} onchange="S.dh=this.checked;save();timers()"> مفعل</label></div><button onclick="update(true)">البحث عن تحديث (الإصدار ${CFG.version})</button>`)
+})[p]()}
+const setTh=i=>{S.th=i;save();theme();go('set')};
+const zopen=i=>html(`<h2>${AZKAR[i].c}</h2>`+AZKAR[i].i.map(z=>`<div class="k">${z[0]}<br><button onclick="this.dataset.n=(+this.dataset.n||0)+1;this.textContent=this.dataset.n+' / ${z[1]}'">0 / ${z[1]}</button> <button onclick="play(zaudio('${z[2]}'))">استماع</button></div>`).join(''));
+const surah=i=>html(`<h2>سورة ${QURAN[i][0]}</h2><div class="k q">${QURAN[i][1].map((v,n)=>`${v} ﴿${(n+1).toLocaleString('ar-EG')}﴾`).join(' ')}</div>`);
+let RE=[];
+async function quran(){html('جاري تحميل القراء…');try{
+ if(!RE.length){const d=await (await fetch('https://mp3quran.net/api/v3/reciters?language=ar')).json();
+ RE=d.reciters.map(r=>({n:r.name,s:r.moshaf.find(m=>+m.surah_total===114)?.server})).filter(r=>r.s);
+ const fav=['العفاسي','السديس','عبدالباسط','المنشاوي','الحصري','ماهر','الغامدي','الشريم','العجمي','ياسر الدوسري','القطامي','مصطفى إسماعيل'];
+ const rank=r=>{const i=fav.findIndex(f=>r.n.includes(f));return i<0?99:i};RE.sort((a,b)=>rank(a)-rank(b))}
+ html(`<select id="r">${RE.map((r,i)=>`<option value="${i}">${r.n}`).join('')}</select>`+btns(QURAN.map(s=>s[0]),'qplay'))}catch(e){html('تعذر التحميل، تأكد من الإنترنت')}}
+function qplay(i){const s=RE[$('#r').value].s;const next=k=>{play(s+String(k+1).padStart(3,'0')+'.mp3');au.onended=()=>k<113&&next(k+1)};next(i)}
+function times(d){const c=CITY[S.city],p=adhan.CalculationMethod.Egyptian(),t=new adhan.PrayerTimes(new adhan.Coordinates(c[1],c[2]),d,p);return PR.map(x=>[x[1],t[x[0]]])}
+function pray(){html(`<select onchange="S.city=this.selectedIndex;save();timers();pray()">${CITY.map((c,i)=>`<option ${i==S.city?'selected':''}>${c[0]}`).join('')}</select>${times(new Date).map(x=>`<div class="k">${x[0]}: ${x[1].toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>`).join('')}<button onclick="azan()">تجربة الأذان</button>`)}
+function azan(){au.onended=null;au.src='adhan.mp3';au.play().catch(()=>{})}
+const rnd=()=>SHORT[Math.random()*SHORT.length|0];
+let T=[];
+async function timers(){T.forEach(clearTimeout);T=[];const now=Date.now();
+ if(mobile){const L=N.LocalNotifications;await L.requestPermissions();
+  await L.createChannel({id:'adhan',name:'الأذان',importance:5,sound:'adhan.mp3'});await L.createChannel({id:'zikr',name:'الأذكار',importance:4});
+  const old=await L.getPending();if(old.notifications.length)await L.cancel(old);
+  const list=[];for(let d=0;d<7;d++)for(const [n,t] of times(new Date(now+d*864e5)))if(t>now)list.push({title:'حان وقت صلاة '+n,body:'حي على الصلاة',channelId:'adhan',schedule:{at:t,allowWhileIdle:true}});
+  if(S.dh)for(let i=1;i<=300;i++)list.push({title:'ذكر',body:rnd(),channelId:'zikr',schedule:{at:new Date(now+i*S.mins*6e4),allowWhileIdle:true}});
+  await L.schedule({notifications:list.map((x,i)=>({id:i+1,...x}))});return}
+ if(S.dh)T.push(setTimeout(function z(){new Notification('ذكر',{body:rnd()});T.push(setTimeout(z,S.mins*6e4))},S.mins*6e4));
+ for(const d of [0,1])for(const [n,t] of times(new Date(now+d*864e5)))if(t>now&&t-now<864e5)T.push(setTimeout(()=>{azan();new Notification('حان وقت صلاة '+n);setTimeout(timers,6e4)},t-now))}
+async function update(manual){if(!mobile){if(manual)window.desk?.check();return}
+ try{const r=await (await fetch(`https://api.github.com/repos/${CFG.repo}/releases/latest`)).json(),v=r.tag_name?.slice(1),apk=r.assets?.find(a=>a.name.endsWith('.apk'));
+ if(!apk||v.localeCompare(CFG.version,undefined,{numeric:true})<=0){if(manual)alert('أنت على آخر إصدار');return}
+ if(!confirm('يوجد تحديث جديد '+v+'، تحميله الآن؟'))return;
+ const f=await N.Filesystem.downloadFile({url:apk.browser_download_url,path:'update.apk',directory:'CACHE'});
+ await N.FileOpener.open({filePath:f.path,contentType:'application/vnd.android.package-archive'})}catch(e){if(manual)alert('تعذر فحص التحديث')}}
+theme();go('home');timers();update();
