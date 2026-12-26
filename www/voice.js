@@ -17,11 +17,6 @@ if(Old){
   };
 }
 
-// الأندرويد والتطبيق مفتوح
-window.Capacitor?.Plugins?.LocalNotifications?.addListener('localNotificationReceived',n=>{
-  if(n.title==='ذكر')say(n.body);
-});
-
 // زر التجربة في الإعدادات
 const v=document.querySelector('#v');
 new MutationObserver(()=>{
