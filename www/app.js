@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),au=$('#au'),N=window.Capacitor?.Plugins||{},mobile=!!window.Capacitor?.isNativePlatform?.();
-const S=Object.assign({th:0,mins:5,city:0,count:0,dh:true},JSON.parse(localStorage.s||'{}')),save=()=>localStorage.s=JSON.stringify(S);
+const S=Object.assign({th:0,mins:5,city:0,count:0,dh:true,az:1},JSON.parse(localStorage.s||'{}')),save=()=>localStorage.s=JSON.stringify(S);
 const TH=[['أخضر','#06291f','#0d3d2d','#f3d27a','#fff',0],['أبيض','#f6f2e9','#fff','#14285a','#14285a',1],['كحلي','#081238','#14245a','#f3d27a','#fff',2],['بني','#3a1f0e','#5a341a','#f0c478','#fff',3],['بنفسجي','#24063a','#43105f','#f3d27a','#fff',0],['أسود وذهبي','#0c0c0a','#1c1b14','#e8c15c','#fff',0],['بيج','#efe3cc','#fbf5e8','#5a2f12','#3a1f0e',3],['فيروزي','#04302f','#0a4745','#f3d27a','#fff',2]];
 const CITY=[['القاهرة',30.04,31.24],['الإسكندرية',31.2,29.92],['المنصورة',31.04,31.38],['طنطا',30.79,31],['أسيوط',27.18,31.18],['الأقصر',25.69,32.64],['أسوان',24.09,32.9],['مكة',21.42,39.83],['المدينة',24.47,39.61]];
 const PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
@@ -17,7 +17,7 @@ had:()=>html(HADITH.map((h,i)=>`<div class="k"><b>${i+1}. ${h[0]}</b><br>${h[1]}
 mus:()=>html(btns(QURAN.map((s,i)=>(i+1)+'. '+s[0]),'surah')),
 quran,pray,
 teb:()=>html(`<div class="k" style="text-align:center"><select>${SHORT.map(z=>`<option>${z}`).join('')}</select><h1 id="n">${S.count}</h1><button style="width:200px;height:200px;border-radius:50%" onclick="S.count++;save();$('#n').textContent=S.count;navigator.vibrate?.(30)">سبّح</button><br><button onclick="S.count=0;save();go('teb')">تصفير</button></div>`),
-set:()=>html(`<div class="k">الثيم</div>${btns(TH.map(t=>t[0]),'setTh')}<div class="k">تذكير الذكر كل <input type="number" min="1" value="${S.mins}" onchange="S.mins=Math.max(1,+this.value||5);save();timers()"> دقيقة <label><input type="checkbox" ${S.dh?'checked':''} onchange="S.dh=this.checked;save();timers()"> مفعل</label></div><button onclick="update(true)">البحث عن تحديث (الإصدار ${CFG.version})</button>`)
+set:()=>html(`<div class="k">الثيم</div>${btns(TH.map(t=>t[0]),'setTh')}<div class="k">تذكير الذكر كل <input type="number" min="1" value="${S.mins}" onchange="S.mins=Math.max(1,+this.value||5);save();timers()"> دقيقة <label><input type="checkbox" ${S.dh?'checked':''} onchange="S.dh=this.checked;save();timers()"> مفعل</label></div><div class="k">صوت الأذان <select onchange="S.az=this.selectedIndex+1;save();timers();azan()">${[1,2,3,4].map(i=>`<option ${i==S.az?'selected':''}>أذان ${i.toLocaleString('ar-EG')}</option>`).join('')}</select></div><button onclick="update(true)">البحث عن تحديث (الإصدار ${CFG.version})</button>`)
 })[p]()}
 const setTh=i=>{S.th=i;save();theme();go('set')};
 const zopen=i=>html(`<h2>${AZKAR[i].c}</h2>`+AZKAR[i].i.map(z=>`<div class="k">${z[0]}<br><button onclick="this.dataset.n=(+this.dataset.n||0)+1;this.textContent=this.dataset.n+' / ${z[1]}'">0 / ${z[1]}</button> <button onclick="play(zaudio('${z[2]}'))">استماع</button></div>`).join(''));
@@ -32,15 +32,18 @@ async function quran(){html('جاري تحميل القراء…');try{
 function qplay(i){const s=RE[$('#r').value].s;const next=k=>{play(s+String(k+1).padStart(3,'0')+'.mp3');au.onended=()=>k<113&&next(k+1)};next(i)}
 function times(d){const c=CITY[S.city],p=adhan.CalculationMethod.Egyptian(),t=new adhan.PrayerTimes(new adhan.Coordinates(c[1],c[2]),d,p);return PR.map(x=>[x[1],t[x[0]]])}
 function pray(){html(`<select onchange="S.city=this.selectedIndex;save();timers();pray()">${CITY.map((c,i)=>`<option ${i==S.city?'selected':''}>${c[0]}`).join('')}</select>${times(new Date).map(x=>`<div class="k">${x[0]}: ${x[1].toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>`).join('')}<button onclick="azan()">تجربة الأذان</button>`)}
-function azan(){au.onended=null;au.src='adhan.mp3';au.play().catch(()=>{})}
+const adN=()=>S.az>1?S.az:'',adF=()=>`adhan${adN()}.mp3`;
+function azan(){au.onended=null;au.src=adF();au.play().catch(()=>{})}
+// الأذكار المسموعة على الأندرويد (رقم ملف الصوت)
+const ZV=[['سبحان الله وبحمده',91],['لا إله إلا الله',245],['الله أكبر',241],['أستغفر الله وأتوب إليه',96],['اللهم صل وسلم على نبينا محمد',98]];
 const rnd=()=>SHORT[Math.random()*SHORT.length|0];
 let T=[];
 async function timers(){T.forEach(clearTimeout);T=[];const now=Date.now();
  if(mobile){const L=N.LocalNotifications;await L.requestPermissions();
-  await L.createChannel({id:'adhan',name:'الأذان',importance:5,sound:'adhan.mp3'});await L.createChannel({id:'zikr',name:'الأذكار',importance:4});
+  await L.createChannel({id:'adhan'+adN(),name:'الأذان '+S.az,importance:5,sound:adF()});if(S.dh)for(const [z,id] of ZV)await L.createChannel({id:'zikr'+id,name:z,importance:4,sound:`adhan_zikr${id}.mp3`});
   const old=await L.getPending();if(old.notifications.length)await L.cancel(old);
-  const list=[];for(let d=0;d<7;d++)for(const [n,t] of times(new Date(now+d*864e5)))if(t>now)list.push({title:'حان وقت صلاة '+n,body:'حي على الصلاة',channelId:'adhan',schedule:{at:t,allowWhileIdle:true}});
-  if(S.dh)for(let i=1;i<=300;i++)list.push({title:'ذكر',body:rnd(),channelId:'zikr',schedule:{at:new Date(now+i*S.mins*6e4),allowWhileIdle:true}});
+  const list=[];for(let d=0;d<7;d++)for(const [n,t] of times(new Date(now+d*864e5)))if(t>now)list.push({title:'حان وقت صلاة '+n,body:'حي على الصلاة',channelId:'adhan'+adN(),schedule:{at:t,allowWhileIdle:true}});
+  if(S.dh)for(let i=1;i<=300;i++){const [z,id]=ZV[Math.random()*ZV.length|0];list.push({title:'ذكر',body:z,channelId:'zikr'+id,schedule:{at:new Date(now+i*S.mins*6e4),allowWhileIdle:true}})}
   await L.schedule({notifications:list.map((x,i)=>({id:i+1,...x}))});return}
  if(S.dh)T.push(setTimeout(function z(){new Notification('ذكر',{body:rnd()});T.push(setTimeout(z,S.mins*6e4))},S.mins*6e4));
  for(const d of [0,1])for(const [n,t] of times(new Date(now+d*864e5)))if(t>now&&t-now<864e5)T.push(setTimeout(()=>{azan();new Notification('حان وقت صلاة '+n);setTimeout(timers,6e4)},t-now))}
