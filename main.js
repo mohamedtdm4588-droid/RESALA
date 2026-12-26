@@ -1,0 +1,13 @@
+const {app,BrowserWindow,Tray,Menu,ipcMain,dialog}=require('electron'),{autoUpdater:U}=require('electron-updater'),path=require('path');
+let w,tray,quit=false,manual=false;const icon=path.join(__dirname,'www/icon.png');
+if(!app.requestSingleInstanceLock())app.quit();
+app.on('second-instance',()=>w.show());app.on('before-quit',()=>quit=true);
+app.whenReady().then(()=>{app.setAppUserModelId('com.alrisala.app');
+ w=new BrowserWindow({width:1100,height:760,icon,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),autoplayPolicy:'no-user-gesture-required',backgroundThrottling:false}});
+ w.loadFile('www/index.html');w.on('close',e=>{if(!quit){e.preventDefault();w.hide()}});
+ tray=new Tray(icon);tray.setContextMenu(Menu.buildFromTemplate([{label:'فتح',click:()=>w.show()},{label:'خروج',click:()=>app.quit()}]));tray.on('click',()=>w.show());
+ U.autoDownload=false;
+ U.on('update-available',async i=>{const r=await dialog.showMessageBox(w,{message:'يوجد تحديث جديد '+i.version,buttons:['تحديث الآن','لاحقاً']});if(r.response==0)U.downloadUpdate()});
+ U.on('update-downloaded',()=>{quit=true;U.quitAndInstall()});
+ U.on('update-not-available',()=>manual&&dialog.showMessageBox(w,{message:'أنت على آخر إصدار'}));U.on('error',()=>{});
+ ipcMain.on('check',()=>{manual=true;U.checkForUpdates()});U.checkForUpdates().catch(()=>{})});
