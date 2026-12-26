@@ -28,7 +28,7 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android
           mkdir -p android/app/src/main/res/raw ~/.android
-          cp www/adhan.mp3 android/app/src/main/res/raw/adhan.mp3
+          cp cp www/adhan*.mp3 android/app/src/main/res/raw/
           cp debug.keystore ~/.android/debug.keystore
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' $M
