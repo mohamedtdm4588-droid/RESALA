@@ -92,3 +92,17 @@ go=p=>{oldGo(p);if(p==='home')build()};
 build();
 setInterval(tick,1000);
 })();
+
+// زر الرجوع للقائمة السابقة (من داخل قسم أذكار أو سورة)
+(()=>{
+const v=document.querySelector('#v'),foot=document.querySelector('footer');
+const inside=()=>v.querySelector(':scope>h2');
+const b=document.createElement('button');
+b.id='back';b.textContent='↩ رجوع';b.hidden=true;
+foot.insertBefore(b,foot.querySelector('button[onclick*="home"]'));
+foot.insertBefore(document.createTextNode(' '),b.nextSibling);
+let y=0;
+v.addEventListener('click',()=>{if(!inside())y=scrollY},true); // حفظ مكانك في القائمة
+b.onclick=()=>{go(v.querySelector(':scope>.q')?'mus':'azkar');scrollTo(0,y)};
+new MutationObserver(()=>b.hidden=!inside()).observe(v,{childList:true});
+})();
