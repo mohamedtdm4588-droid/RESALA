@@ -33,6 +33,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' $M
           sed -i "s/versionCode 1/versionCode $((GITHUB_RUN_NUMBER+1))/; s/versionName \"1.0\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          echo 'android.signingConfigs.debug.storeFile = rootProject.file("../debug.keystore")' >> android/app/build.gradle
           npx cap sync android
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../AlRisala.apk
