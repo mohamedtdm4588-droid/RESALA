@@ -5,33 +5,43 @@ const v=document.querySelector('#v'),$=s=>v.querySelector(s),ar=n=>n.toLocaleStr
 const P=S.solo||(S.solo={seen:[],best:{},log:[],total:0});
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let g;
+const LV={1:['سهل',10],2:['متوسط',15],3:['صعب',20]};
+// الصعب محدد في البيانات، والباقي: النصف الأول من كل تصنيف سهل والثاني متوسط
+const lv=new Map();for(const c of new Set(BANK.map(q=>q[0]))){const e=BANK.filter(q=>q[0]===c&&!q[7]);e.forEach((q,i)=>lv.set(q,i<Math.ceil(e.length/2)?1:2))}
+const level=q=>lv.get(q)||3;
+const PRIZES=[['🥉 وسام برونزي',p=>p.total>=100,'اجمع ١٠٠ نقطة'],['🥈 وسام فضي',p=>p.total>=500,'اجمع ٥٠٠ نقطة'],['🥇 وسام ذهبي',p=>p.total>=1500,'اجمع ١٥٠٠ نقطة'],['🏆 كأس العباقرة',p=>p.total>=3000,'اجمع ٣٠٠٠ نقطة'],['💎 لقب العالِم',p=>p.total>=6000,'اجمع ٦٠٠٠ نقطة'],['⭐ نجمة السهل',p=>p.full?.[1],'١٠ من ١٠ في السهل'],['🌟 نجمة المتوسط',p=>p.full?.[2],'١٠ من ١٠ في المتوسط'],['👑 تاج الصعب',p=>p.full?.[3],'١٠ من ١٠ في الصعب']];
+const won=()=>PRIZES.filter(x=>x[1](P)).map(x=>x[0]);
 const card=h=>`<div class="k fc">${h}</div>`;
 const view=h=>{v.innerHTML=`<div id="solo">${h}<div class="row"><button data-o="out">↩ خروج</button></div></div>`;scrollTo(0,0)};
-function start(cat){
-  const pool=mix(BANK.filter(q=>cat==='الكل'||q[0]===cat));
+function start(cat,l){
+  const pool=mix(BANK.filter(q=>(cat==='الكل'||q[0]===cat)&&level(q)===l));
+  if(!pool.length){$('#snote').textContent='لا توجد أسئلة بهذا المستوى في هذا التصنيف، اختر غيره.';return}
   pool.sort((a,b)=>P.seen.includes(a[1])-P.seen.includes(b[1])); // الجديد أولاً
-  g={cat,list:pool.slice(0,10),i:0,score:0,right:0};ask()}
+  g={cat,l,key:cat+' - '+LV[l][0],list:pool.slice(0,10),i:0,score:0,right:0};ask()}
 function ask(){const q=g.list[g.i];g.done=false;g.o=mix(q.slice(2,6));
-  view(card(`<div>${q[0]} — ${ar(g.i+1)}/${ar(g.list.length)} | نقاطك ${ar(g.score)} | رقمك القياسي ${ar(P.best[g.cat]||0)}</div><h2>${q[1]}</h2>${g.o.map((o,i)=>`<button class="opt" data-o="a:${i}">${o}</button>`).join('')}<div id="why"></div>`))}
+  view(card(`<div>${q[0]} — ${ar(g.i+1)}/${ar(g.list.length)} | نقاطك ${ar(g.score)} | رقمك القياسي ${ar(P.best[g.key]||0)}</div><h2>${q[1]}</h2>${g.o.map((o,i)=>`<button class="opt" data-o="a:${i}">${o}</button>`).join('')}<div id="why"></div>`))}
 function answer(i){if(g.done)return;g.done=true;const q=g.list[g.i],ok=g.o[i]===q[2];
-  if(ok){g.right++;g.score+=q[7]?20:10}
+  if(ok){g.right++;g.score+=LV[g.l][1]}
   v.querySelectorAll('.opt').forEach((b,j)=>{if(g.o[j]===q[2])b.classList.add('yes');else if(j===i)b.classList.add('no')});
   $('#why').innerHTML=`<p>${ok?'✅ أحسنت':'❌ إجابة غير صحيحة'}<br>${q[6]}</p><div class="row"><button data-o="next">التالي</button></div>`}
-function end(){const best=P.best[g.cat]||0,prev=P.log.find(x=>x.cat===g.cat),win=g.score>best;
-  P.best[g.cat]=Math.max(best,g.score);P.total+=g.score;P.seen=[...new Set([...P.seen,...g.list.map(q=>q[1])])];
-  P.log=[{cat:g.cat,score:g.score},...P.log].slice(0,30);save();
-  view(card(`<h2>${win?'🏆 رقم قياسي جديد!':'💪 حاول تكسر رقمك'}</h2><p>${ar(g.right)} من ${ar(g.list.length)} — ${ar(g.score)} نقطة</p><p>رقمك القياسي: ${ar(P.best[g.cat])}</p>${prev?`<p>المرة السابقة: ${ar(prev.score)}</p>`:''}<p>مجموع نقاطك: ${ar(P.total)}</p><div class="row"><button data-o="again">العب مرة أخرى</button></div>`))}
+function end(){const best=P.best[g.key]||0,prev=P.log.find(x=>x.cat===g.key),win=g.score>best,before=won();
+  P.best[g.key]=Math.max(best,g.score);P.total+=g.score;P.seen=[...new Set([...P.seen,...g.list.map(q=>q[1])])];
+  if(g.right===10)(P.full||(P.full={}))[g.l]=true;
+  P.log=[{cat:g.key,score:g.score},...P.log].slice(0,30);save();
+  const fresh=won().filter(x=>!before.includes(x));
+  view(card(`<h2>${win?'🏆 رقم قياسي جديد!':'💪 حاول تكسر رقمك'}</h2><p>${ar(g.right)} من ${ar(g.list.length)} — ${ar(g.score)} نقطة</p><p>رقمك القياسي: ${ar(P.best[g.key])}</p>${prev?`<p>المرة السابقة: ${ar(prev.score)}</p>`:''}<p>مجموع نقاطك: ${ar(P.total)}</p>${fresh.map(x=>`<h2 class="pop">🎉 جائزة جديدة: ${x}</h2>`).join('')}<div class="row"><button data-o="again">العب مرة أخرى</button></div>`))}
 v.addEventListener('click',e=>{
   const b=e.target.closest('#solo button');if(!b)return;const [a,x]=b.dataset.o.split(':');
-  if(a==='start')start($('#scat').value);
+  if(a==='start')start($('#scat').value,+$('#slv').value);
+  else if(a==='prizes')view(card('<h2>🎁 جوائزي</h2>')+PRIZES.map(x=>card(x[1](P)?`✅ <b>${x[0]}</b>`:`🔒 ${x[0]} — ${x[2]}`)).join(''));
   else if(a==='a')answer(+x);
   else if(a==='next')++g.i<g.list.length?ask():end();
-  else if(a==='again')start(g.cat);
+  else if(a==='again')start(g.cat,g.l);
   else{go('home');document.querySelector('#ebtn').click()}
 });
 new MutationObserver(()=>{
   if(!$('#ez #en')||$('#solo'))return;
   const cats=['الكل',...new Set(BANK.map(q=>q[0]))];
-  v.insertAdjacentHTML('beforeend',`<div id="solo">${card(`<h2>🎯 تحدَّ نفسك (بدون إنترنت)</h2><p>مجموع نقاطك: ${ar(P.total)}</p><select id="scat">${cats.map(c=>`<option>${c}</option>`).join('')}</select><div class="row"><button data-o="start">ابدأ</button></div>`)}</div>`);
+  v.insertAdjacentHTML('beforeend',`<div id="solo">${card(`<h2>🎯 تحدَّ نفسك (بدون إنترنت)</h2><p>مجموع نقاطك: ${ar(P.total)}</p><select id="scat">${cats.map(c=>`<option>${c}</option>`).join('')}</select><select id="slv">${Object.entries(LV).map(([k,x])=>`<option value="${k}">${x[0]} (${ar(x[1])} نقطة)</option>`).join('')}</select><div class="row"><button data-o="start">ابدأ</button><button data-o="prizes">🎁 جوائزي</button></div><p id="snote"></p>`)}</div>`);
 }).observe(v,{childList:true});
 })();
