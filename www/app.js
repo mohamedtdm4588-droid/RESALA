@@ -5,7 +5,7 @@ const CITY=[['القاهرة',30.04,31.24],['الإسكندرية',31.2,29.92],[
 const PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 const SHORT=['سبحان الله وبحمده','سبحان الله العظيم','لا إله إلا الله','الحمد لله','الله أكبر','أستغفر الله وأتوب إليه','لا حول ولا قوة إلا بالله','اللهم صل وسلم على نبينا محمد'];
 const zaudio=f=>`https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/${f}.mp3`;
-function theme(){const t=TH[S.th];['b','c','a','t'].forEach((k,i)=>document.body.style.setProperty('--'+k,t[i+1]))}
+function theme(){const t=TH[S.th];document.body.dataset.th=S.th;['b','c','a','t'].forEach((k,i)=>document.body.style.setProperty('--'+k,t[i+1]))}
 function play(u){au.onended=null;au.src=u;au.play().catch(()=>{})}
 const btns=(a,f)=>`<div class="g">${a.map((x,i)=>`<button onclick="${f}(${i})">${x}</button>`).join('')}</div>`;
 const html=h=>{$('#v').innerHTML=h;scrollTo(0,0)};
@@ -21,7 +21,8 @@ set:()=>html(`<div class="k">الثيم</div>${btns(TH.map(t=>t[0]),'setTh')}<di
 })[p]()}
 const setTh=i=>{S.th=i;save();theme();go('set')};
 const zopen=i=>html(`<h2>${AZKAR[i].c}</h2>`+AZKAR[i].i.map(z=>`<div class="k">${z[0]}<br><button onclick="this.dataset.n=(+this.dataset.n||0)+1;this.textContent=this.dataset.n+' / ${z[1]}'">0 / ${z[1]}</button> <button onclick="play(zaudio('${z[2]}'))">استماع</button></div>`).join(''));
-const surah=i=>html(`<h2>${QURAN[i][0]}</h2><div class="k q">${QURAN[i][1].map((v,n)=>`${v} ﴿${(n+1).toLocaleString('ar-EG')}﴾`).join(' ')}</div>`);
+// صفحة المصحف: النص من QURAN.js كما هو، والزخارف والتصميم في pages.js
+const surah=i=>html(`<div id="mushaf" data-s="${i}"><div class="ph"><h2 class="pt">${QURAN[i][0]}</h2><div class="ps" id="mpos"></div></div><div class="mframe"><div class="q" id="mtext">${QURAN[i][1].map((v,n)=>`<span class="ay" data-n="${n+1}">${v} <span class="an"><i>﴿</i>${(n+1).toLocaleString('ar-EG')}<i>﴾</i></span></span>`).join(' ')}</div></div></div>`);
 let RE=[];
 async function quran(){html('جاري تحميل القراء…');try{
  if(!RE.length){const d=await (await fetch('https://mp3quran.net/api/v3/reciters?language=ar')).json();
@@ -30,8 +31,14 @@ async function quran(){html('جاري تحميل القراء…');try{
  const rank=r=>{const i=fav.findIndex(f=>r.n.includes(f));return i<0?99:i};RE.sort((a,b)=>rank(a)-rank(b))}
  html(`<select id="r">${RE.map((r,i)=>`<option value="${i}">${r.n}`).join('')}</select>`+btns(QURAN.map(s=>s[0]),'qplay'))}catch(e){html('تعذر التحميل، تأكد من الإنترنت')}}
 function qplay(i){const s=RE[$('#r').value].s;const next=k=>{play(s+String(k+1).padStart(3,'0')+'.mp3');au.onended=()=>k<113&&next(k+1)};next(i)}
-function times(d){const c=CITY[S.city],p=adhan.CalculationMethod.Egyptian(),t=new adhan.PrayerTimes(new adhan.Coordinates(c[1],c[2]),d,p);return PR.map(x=>[x[1],t[x[0]]])}
-function pray(){html(`<select onchange="S.city=this.selectedIndex;save();timers();pray()">${CITY.map((c,i)=>`<option ${i==S.city?'selected':''}>${c[0]}`).join('')}</select>${times(new Date).map(x=>`<div class="k">${x[0]}: ${x[1].toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>`).join('')}<button onclick="azan()">تجربة الأذان</button>`)}
+function prayerTimes(d){const c=CITY[S.city],p=adhan.CalculationMethod.Egyptian();return new adhan.PrayerTimes(new adhan.Coordinates(c[1],c[2]),d,p)}
+function times(d){const t=prayerTimes(d);return PR.map(x=>[x[1],t[x[0]]])}
+// بطاقات صفحة المواقيت (الخمس + الشروق)
+const CARDS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+const hhmm=d=>d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+function pray(){const d=new Date,t=prayerTimes(d);html(`<div id="pray" data-day="${d.toDateString()}"><div class="ph"><h2 class="pt">مواقيت الصلاة</h2><div class="ps">الصلاة نور الحياة</div></div>
+<div class="pgrid"><div class="pside"><select id="city" aria-label="المدينة" onchange="S.city=this.selectedIndex;save();timers();pray()">${CITY.map((c,i)=>`<option ${i==S.city?'selected':''}>${c[0]}`).join('')}</select><div id="pmosque"></div><div id="pcount"><span></span><b></b></div><button id="ptry" onclick="azan()">🔊 تجربة الأذان</button></div>
+<ol class="pcards">${CARDS.map(([k,n],i)=>`<li class="pc" data-k="${k}" style="--i:${i}"><span class="pic"></span><span class="pn">${n}</span><em class="pbadge">الصلاة القادمة</em><time>${hhmm(t[k])}</time></li>`).join('')}</ol></div></div>`)}
 const adN=()=>S.az>1?S.az:'',adF=()=>`adhan${adN()}.mp3`;
 function azan(){au.onended=null;au.src=adF();au.play().catch(()=>{})}
 // الأذكار المسموعة على الأندرويد (رقم ملف الصوت)

@@ -108,7 +108,8 @@ b.onclick=()=>{
   // لو الصفحة فيها زرار رجوع خاص بيها، استخدمه
   const inner=has('#rz [data-r="go:home"]')||has('#qz [data-go="menu"]')||has('#solo [data-o="out"]')||has('#ez [data-e="menu"]')||(has('#aplay')&&has('#an [data-n^="f:"]'));
   if(inner)inner.click();
-  else if(has(':scope>h2'))go(has(':scope>.q')?'mus':'azkar');
+  else if(has('#mushaf'))go('mus');
+  else if(has(':scope>h2'))go('azkar');
   else go('home');
   const k=key();if(k&&y[k]!=null)scrollTo(0,y[k]);
 };
