@@ -16,3 +16,5 @@ curl -fL -o www/adhan8.mp3 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/m
 for i in 91 96 98 241 245; do
   curl -fL -o www/adhan_zikr$i.mp3 https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/$i.mp3
 done
+# صوت تنبيه الصلاة على النبي: لو ما رفعتش www/adhan_zikr_salah.mp3 بصوت الشيخ، يتنسخ الصوت القديم
+[ -f www/adhan_zikr_salah.mp3 ] || cp www/adhan_zikr98.mp3 www/adhan_zikr_salah.mp3
