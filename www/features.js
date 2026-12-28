@@ -93,16 +93,25 @@ build();
 setInterval(tick,1000);
 })();
 
-// زر الرجوع للقائمة السابقة (من داخل قسم أذكار أو سورة)
+// زر الرجوع للقائمة السابقة (خطوة واحدة) من أي صفحة
 (()=>{
 const v=document.querySelector('#v'),foot=document.querySelector('footer');
-const inside=()=>v.querySelector(':scope>h2');
+const has=s=>v.querySelector(s);
 const b=document.createElement('button');
 b.id='back';b.textContent='↩ رجوع';b.hidden=true;
 foot.insertBefore(b,foot.querySelector('button[onclick*="home"]'));
 foot.insertBefore(document.createTextNode(' '),b.nextSibling);
-let y=0;
-v.addEventListener('click',()=>{if(!inside())y=scrollY},true); // حفظ مكانك في القائمة
-b.onclick=()=>{go(v.querySelector(':scope>.q')?'mus':'azkar');scrollTo(0,y)};
-new MutationObserver(()=>b.hidden=!inside()).observe(v,{childList:true});
+let y={},here=''; // حفظ مكانك في كل قائمة
+const key=()=>(has('#rz')?'rz':has('#qz')?'qz':has('#an')?'an':has(':scope>.g')?'list':'');
+v.addEventListener('click',()=>{const k=key();if(k)y[k]=scrollY},true);
+b.onclick=()=>{
+  // لو الصفحة فيها زرار رجوع خاص بيها، استخدمه
+  const inner=has('#rz [data-r="go:home"]')||has('#qz [data-go="menu"]')||has('#solo [data-o="out"]')||has('#ez [data-e="menu"]')||(has('#aplay')&&has('#an [data-n^="f:"]'));
+  if(inner)inner.click();
+  else if(has(':scope>h2'))go(has(':scope>.q')?'mus':'azkar');
+  else go('home');
+  const k=key();if(k&&y[k]!=null)scrollTo(0,y[k]);
+};
+new MutationObserver(()=>b.hidden=!!has('#banner')).observe(v,{childList:true});
+b.hidden=!!has('#banner');
 })();
