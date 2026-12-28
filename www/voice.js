@@ -1,12 +1,12 @@
 (()=>{
-const V={'سبحان الله وبحمده':91,'لا إله إلا الله':245,'الله أكبر':241,'أستغفر الله وأتوب إليه':96,'اللهم صل وسلم على نبينا محمد':98};
+const V={'صلِّ على النبي ﷺ':98}; // 98 = الصوت الاحتياطي لو adhan_zikr_salah.mp3 مش موجود
 const player=new Audio();
 const say=text=>{
   if(!V[text])return;
-  player.src=`https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/${V[text]}.mp3`;
-  player.play().catch(()=>{});
+  player.src='adhan_zikr_salah.mp3';
+  player.play().catch(()=>{player.src=`https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/${V[text]}.mp3`;player.play().catch(()=>{})});
 };
-const pick=()=>Object.keys(V)[Math.random()*5|0];
+const pick=()=>Object.keys(V)[0];
 
 // الكمبيوتر
 const Old=window.Notification;

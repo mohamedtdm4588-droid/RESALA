@@ -42,8 +42,8 @@ function pray(){const d=new Date,t=prayerTimes(d);html(`<div id="pray" data-day=
 const adN=()=>S.az>1?S.az:'',adF=()=>`adhan${adN()}.mp3`;
 function azan(){au.onended=null;au.src=adF();au.play().catch(()=>{})}
 // الأذكار المسموعة على الأندرويد (رقم ملف الصوت)
-const ZV=[['سبحان الله وبحمده',91],['لا إله إلا الله',245],['الله أكبر',241],['أستغفر الله وأتوب إليه',96],['اللهم صل وسلم على نبينا محمد',98]];
-const rnd=()=>SHORT[Math.random()*SHORT.length|0];
+const ZV=[['صلِّ على النبي ﷺ','_salah']]; // تنبيه الذكر: الصلاة على النبي فقط
+const rnd=()=>ZV[0][0];
 let T=[];
 async function timers(){T.forEach(clearTimeout);T=[];const now=Date.now();
  if(mobile){const L=N.LocalNotifications;await L.requestPermissions();
