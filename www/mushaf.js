@@ -25,9 +25,10 @@ function render(fade){
   <div class="cols"><aside class="s${panel==='s'?' open':''}"><b>سور القرآن</b>${side()}</aside>
   <section class="frame"><header><span>الجزء ${ar(at(JUZ,l[0]))}</span><b>${[...new Set(l.map(i=>name(A[i-1].s)))].join(' • ')}</b><span>الحزب ${ar(Math.ceil(q/4))}</span></header>
   <div class="pg${fade?' fade':''}">${text(page)}</div>
-  <footer><button data-m="go:${page-1}" ${page===1?'disabled':''}>→ السابق</button><span><input id="mp" type="number" min="1" max="604" value="${page}"> / ${ar(604)}</span><button data-m="go:${page+1}" ${page===604?'disabled':''}>التالي ←</button></footer>
+  <div class="nav"><button data-m="go:${page-1}" ${page===1?'disabled':''}>→ السابق</button><span><input id="mp" type="number" min="1" max="604" value="${page}"> / ${ar(604)}</span><button data-m="go:${page+1}" ${page===604?'disabled':''}>التالي ←</button></div>
   <button class="mk" data-m="mark">${marked?'🔖 الصفحة محفوظة ✓':'📑 إضافة علامة'}</button><div id="toast" role="status"></div></section>
   <aside class="b${panel==='b'?' open':''}"><b>علاماتي المرجعية</b>${marks()}</aside></div></div>`;
+  $('#mu .nav').style.bottom=((document.querySelector('body footer')?.offsetHeight||0)+6)+'px';
 }
 function turn(p){p=Math.round(+p);if(!(p>=1&&p<=604))return;page=p;sel=null;panel='';S.ml={p,a:PAGES[p-1]};save();render(true);scrollTo(0,0)}
 const toast=t=>{const e=$('#toast');if(e){e.textContent=t;setTimeout(()=>e.textContent='',1800)}};
@@ -53,7 +54,7 @@ v.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[
 document.addEventListener('keydown',e=>{if($('#mu')&&e.target.tagName!=='INPUT'&&/Arrow(Left|Right)/.test(e.key))turn(page+(e.key==='ArrowLeft'?1:-1))});
 
 document.head.insertAdjacentHTML('beforeend',`<style>
-#mu{width:min(1180px,calc(100vw - 16px));margin-inline:calc((100% - min(1180px,100vw - 16px)) / 2)}
+#mu{width:min(1180px,calc(100vw - 40px));margin-inline:calc((100% - min(1180px,100vw - 40px)) / 2)}
 #mu .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
 #mu button{border:2px solid var(--g);border-radius:24px;padding:7px 14px;cursor:pointer;background:linear-gradient(var(--c),var(--b));color:inherit;font-family:inherit;transition:box-shadow .3s}
 #mu button:hover:enabled{box-shadow:0 0 12px var(--g)}#mu button:disabled{opacity:.4}
@@ -70,8 +71,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #mu .sn{border:3px double var(--w);border-radius:30px;margin:8px 0;font-size:.85em}
 #mu .ay{cursor:pointer;border-radius:8px}#mu .ay.on{background:#f0c75a66}
 #mu .ay i{font-style:normal;color:var(--w);filter:brightness(.7);font-size:.8em}
-#mu footer{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:2px solid var(--g);padding-top:8px}
-#mu footer button,#mu .mk{background:#2a1c08;color:#ffe7a8}#mu #mp{width:4.5em}
+#mu{animation:none!important;transform:none!important;padding-bottom:70px}
+#mu .nav{position:fixed;left:0;right:0;margin:auto;width:fit-content;max-width:96vw;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--g);border-radius:30px;background:var(--b);color:#fff3cf;white-space:nowrap;box-shadow:0 0 14px #000a}
+#mu #mp{background:#fff;color:#222}#mu .nav span{display:flex;align-items:center;gap:6px}
+#mu .nav button,#mu .mk{background:#2a1c08;color:#ffe7a8}#mu #mp{width:4.5em}
 #mu .mk{display:block;margin:8px auto 0}#mu #toast{text-align:center;min-height:1.4em;font-weight:700}
 @media(min-width:900px){#mu .cols{display:grid;grid-template-columns:200px 1fr 240px;gap:12px;align-items:start}#mu aside{display:block;margin:0!important}#mu .bar [data-m^=panel]{display:none}}
 @keyframes mglow{from{box-shadow:0 0 6px var(--g)}to{box-shadow:0 0 24px var(--w)}}
