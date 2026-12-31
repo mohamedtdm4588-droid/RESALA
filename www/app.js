@@ -54,10 +54,30 @@ async function timers(){T.forEach(clearTimeout);T=[];const now=Date.now();
   await L.schedule({notifications:list.map((x,i)=>({id:i+1,...x}))});return}
  if(S.dh)T.push(setTimeout(function z(){new Notification('ذكر',{body:rnd()});T.push(setTimeout(z,S.mins*6e4))},S.mins*6e4));
  for(const d of [0,1])for(const [n,t] of times(new Date(now+d*864e5)))if(t>now&&t-now<864e5)T.push(setTimeout(()=>{azan();new Notification('حان وقت صلاة '+n);setTimeout(timers,6e4)},t-now))}
+let upBusy=false,upLast=0;
+function upBox(t){let d=document.getElementById('upbox');if(!t){d?.remove();return}
+ if(!d){d=document.createElement('div');d.id='upbox';d.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:999;padding:12px;text-align:center;border:2px solid #f3d27a;border-radius:16px;background:#06291f;color:#fff';document.body.append(d)}
+ d.textContent=t}
 async function update(manual){if(!mobile){if(manual)window.desk?.check();return}
- try{const r=await (await fetch(`https://api.github.com/repos/${CFG.repo}/releases/latest`)).json(),v=r.tag_name?.slice(1),apk=r.assets?.find(a=>a.name.endsWith('.apk'));
- if(!apk||v.localeCompare(CFG.version,undefined,{numeric:true})<=0){if(manual)alert('أنت على آخر إصدار');return}
- if(!confirm('يوجد تحديث جديد '+v+'، تحميله الآن؟'))return;
- const f=await N.Filesystem.downloadFile({url:apk.browser_download_url,path:'update.apk',directory:'CACHE'});
- await N.FileOpener.open({filePath:f.path,contentType:'application/vnd.android.package-archive'})}catch(e){if(manual)alert('تعذر فحص التحديث')}}
+ if(upBusy)return;upBusy=true;upLast=Date.now();let apk,v;
+ try{
+  const res=await fetch(`https://api.github.com/repos/${CFG.repo}/releases?per_page=10`,{cache:'no-store'});
+  if(!res.ok)throw Error(res.status);
+  // أحدث إصدار فيه ملف APK فعلاً (ملف الأندرويد يُرفع بعد الويندوز بدقائق)
+  const r=(await res.json()).find(x=>!x.draft&&!x.prerelease&&x.assets.some(a=>a.name.endsWith('.apk')));
+  apk=r?.assets.find(a=>a.name.endsWith('.apk'));v=r?.tag_name.slice(1);
+  if(!apk||v.localeCompare(CFG.version,undefined,{numeric:true})<=0){if(manual)alert('أنت على آخر إصدار ('+CFG.version+')');return}
+  if(!confirm('يوجد تحديث جديد '+v+'، تحميله الآن؟'))return;
+  upBox('جارٍ تحميل التحديث…');
+  const h=await N.Filesystem.addListener?.('progress',p=>{if(p.contentLength>0)upBox('جارٍ تحميل التحديث '+Math.round(p.bytes/p.contentLength*100)+'٪')});
+  let f;try{f=await N.Filesystem.downloadFile({url:apk.browser_download_url,path:'update.apk',directory:'CACHE',progress:true})}finally{h?.remove()}
+  upBox('');
+  await N.FileOpener.open({filePath:f.path,contentType:'application/vnd.android.package-archive'});
+ }catch(e){upBox('');
+  // لو فشل داخل البرنامج: التحميل من المتصفح يعمل على كل الأجهزة
+  if(apk){if(confirm('تعذر التثبيت من داخل البرنامج. تحميل التحديث من المتصفح؟'))window.open(apk.browser_download_url,'_system')}
+  else if(manual&&confirm('تعذر فحص التحديث (تأكد من الإنترنت). فتح صفحة التحميل في المتصفح؟'))window.open(`https://github.com/${CFG.repo}/releases/latest`,'_system')
+ }finally{upBusy=false}}
+// فحص عند الرجوع للبرنامج أيضاً (كل ٦ ساعات على الأكثر)
+document.addEventListener('visibilitychange',()=>{if(mobile&&!document.hidden&&Date.now()-upLast>216e5)update()});
 theme();go('home');timers();update();
