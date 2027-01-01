@@ -7,6 +7,8 @@ const zone=()=>S.loc?undefined:(S.city>=7?'Asia/Riyadh':'Africa/Cairo'); // ال
 const day=d=>{const [y,m,n]=d.toLocaleDateString('en-CA',{timeZone:zone()}).split('-');return new Date(y,m-1,n,12)};
 window.prayerTimes=d=>{const c=loc();return new adhan.PrayerTimes(new adhan.Coordinates(c[1],c[2]),d,adhan.CalculationMethod[S.method||'Egyptian']())};
 window.times=d=>S.al===false?[]:PR.map(x=>[x[1],prayerTimes(day(d))[x[0]]]);
+// مواقيت يوم المدينة المختارة بصرف النظر عن زر تنبيه الأذان (يستخدمها reminder.js)
+window.dayTimes=d=>prayerTimes(day(d));
 const tm=d=>d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:zone()});
 const q=s=>document.querySelector('#pr '+s);
 

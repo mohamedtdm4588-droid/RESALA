@@ -45,12 +45,15 @@ function azan(){au.onended=null;au.src=adF();au.play().catch(()=>{})}
 const ZV=[['صلِّ على النبي ﷺ','_salah']]; // تنبيه الذكر: الصلاة على النبي فقط
 const rnd=()=>ZV[0][0];
 let T=[];
-async function timers(){T.forEach(clearTimeout);T=[];const now=Date.now();
+let TQ=Promise.resolve();
+function timers(){return TQ=TQ.then(runTimers,runTimers)}
+async function runTimers(){T.forEach(clearTimeout);T=[];const now=Date.now();
  if(mobile){const L=N.LocalNotifications;await L.requestPermissions();
   await L.createChannel({id:'adhan'+adN(),name:'الأذان '+S.az,importance:5,sound:adF()});if(S.dh)for(const [z,id] of ZV)await L.createChannel({id:'zikr'+id,name:z,importance:4,sound:`adhan_zikr${id}.mp3`});
   const old=await L.getPending();if(old.notifications.length)await L.cancel(old);
   const list=[];for(let d=0;d<7;d++)for(const [n,t] of times(new Date(now+d*864e5)))if(t>now)list.push({title:'حان وقت صلاة '+n,body:'حي على الصلاة',channelId:'adhan'+adN(),schedule:{at:t,allowWhileIdle:true}});
   if(S.dh)for(let i=1;i<=300;i++){const [z,id]=ZV[Math.random()*ZV.length|0];list.push({title:'ذكر',body:z,channelId:'zikr'+id,schedule:{at:new Date(now+i*S.mins*6e4),allowWhileIdle:true}})}
+  if(window.remList){await remChannel(L);list.push(...await remList(L))}
   await L.schedule({notifications:list.map((x,i)=>({id:i+1,...x}))});return}
  if(S.dh)T.push(setTimeout(function z(){new Notification('ذكر',{body:rnd()});T.push(setTimeout(z,S.mins*6e4))},S.mins*6e4));
  for(const d of [0,1])for(const [n,t] of times(new Date(now+d*864e5)))if(t>now&&t-now<864e5)T.push(setTimeout(()=>{azan();new Notification('حان وقت صلاة '+n);setTimeout(timers,6e4)},t-now))}
