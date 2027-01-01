@@ -52,12 +52,39 @@ const SR=`نسب النبي ﷺ|هو محمد بن عبد الله بن عبد �
 فتح مكة|في رمضان سنة 8هـ، بعد نقض قريش العهد، دخل مكة، وطهر الكعبة من الأصنام، وعفا عن أهلها.
 حجة الوداع|حج سنة 10هـ، وخطب الناس فأكد حرمة الدماء والأموال، وأوصى بالنساء، وأمر بالتمسك بكتاب الله.
 وفاة النبي ﷺ|توفي بالمدينة يوم الاثنين في ربيع الأول سنة 11هـ وعمره ثلاث وستون سنة، ودُفن في حجرة عائشة رضي الله عنها.`.split('\n').map(l=>l.split('|'));
-let q='';
-const rows=()=>SR.map(([t,x],i)=>(t+x).includes(q)?B('ch',`📖 ${ar(i+1)}. ${t}${(S.sfav||[]).includes(i)?' ★':''}`,i):'').join('')||'<p>لا نتائج</p>';
-function sirah(i=S.slast||0){S.slast=i;save();const [t,x]=SR[i];
- wrap('السيرة النبوية ﷺ',`<div class="two"><div class="list"><input id="sq" type="search" placeholder="ابحث" value="${q.replace(/"/g,'')}"><div id="sl">${rows()}</div></div>
-<article class="box page"><h3>${t}</h3><p>${x}</p><small>ملخص مختصر. المراجع: سيرة ابن هشام، والرحيق المختوم للمباركفوري.</small>
-<div class="row">${i?B('ch','‹ السابق',i-1):''}<b>${ar(i+1)} / ${ar(23)}</b>${i<22?B('ch','التالي ›',i+1):''}${B('fav',(S.sfav||[]).includes(i)?'★ في المفضلة':'☆ للمفضلة',i)}</div></article></div>`)}
+// ---- مكتبة السيرة النبوية لابن هشام (النص في sira-book.js ويُحمَّل عند الحاجة)
+const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const norm=t=>t.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const SB=()=>S.sb||(S.sb={c:null,p:0,fav:[],size:1.15,lh:2});
+let q='',NT;
+const title=c=>esc(SIRA[c].t);
+const item=(c,extra='')=>B('ch',`📖 ${ar(c+1)}. ${title(c)}${SB().fav.includes(c)?' ★':''}${extra}`,c);
+function sirah(){
+ if(window.SIRA)return index();
+ wrap('السيرة النبوية ﷺ','<div class="box">جارٍ تحميل الكتاب…</div>');
+ if($('#sload'))return;const s=document.createElement('script');s.src='sira-book.js';
+ s.onload=()=>{if($('.x'))index()};s.onerror=()=>{s.remove();wrap('السيرة النبوية ﷺ','<div class="box">تعذر تحميل ملف الكتاب.</div>'+B('idx','إعادة المحاولة'))};document.head.append(s)}
+function results(){const n=norm(q.trim());if(n.length<2)return'';NT=NT||SIRA.map(c=>c.p.map(norm));let out='',hits=0;
+ for(let c=0;c<SIRA.length;c++){if(norm(SIRA[c].t).includes(n)){out+=item(c);hits++}
+  for(let p=0;p<NT[c].length&&hits<60;p++){const k=NT[c][p].indexOf(n);if(k<0)continue;hits++;const w=SIRA[c].p[p].replace('§','').split(' '),at=NT[c][p].slice(0,k).split(' ').length-1;
+   out+=B('go',`<b>${title(c)}</b><br>… ${esc(w.slice(Math.max(0,at-5),at+9).join(' '))} …`,c+':'+p)}
+  if(hits>=60){out+='<p>عُرضت أول ٦٠ نتيجة، حدِّد البحث أكثر.</p>';break}}
+ return out||'<p>لا نتائج</p>'}
+function index(){const m=SB();
+ wrap('السيرة النبوية ﷺ',`<div class="box"><b>السيرة النبوية لابن هشام (ت ٢١٣هـ أو ٢١٨هـ)</b><small>تحقيق: مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي — شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر، ط٢، ١٣٧٥هـ / ١٩٥٥م. المتن دون حواشي المحققين.<br>النص الرقمي: مشروع OpenITI عن المكتبة الشاملة، برخصة CC BY-NC-SA 4.0.</small></div>
+ <div class="row">${m.c!=null?B('resume',`📖 متابعة القراءة: ${title(m.c)}`):''}${B('favs',`★ المفضلة (${ar(m.fav.length)})`)}</div>
+ <input id="sq" type="search" placeholder="ابحث داخل الكتاب كله" value="${esc(q)}"><div id="sl">${results()}</div>
+ ${[1,2].map(v=>`<details class="box" ${v===1?'open':''}><summary>المجلد ${v===1?'الأول':'الثاني'}</summary><div class="list">${SIRA.map((c,i)=>c.v===v?item(i):'').join('')}</div></details>`).join('')}
+ <details class="box"><summary>🕊 ملخصات مختصرة (ليست من متن الكتاب)</summary>${SR.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</details>`)}
+function favs(){wrap('★ المفضلة',`<div class="list">${SB().fav.map(c=>item(c)).join('')||'<p>لا توجد فصول في المفضلة بعد.</p>'}</div><div class="row">${B('idx','📚 الفهرس')}</div>`)}
+function read(c,p=0){const m=SB(),x=SIRA[c];m.c=c;m.p=p;save();
+ const nav=`<div class="row">${c?B('ch','‹ السابق',c-1):''}${B('idx','📚 الفهرس')}${c<SIRA.length-1?B('ch','التالي ›',c+1):''}</div>`;
+ wrap('السيرة النبوية ﷺ',`<div class="row">${B('size','أ−',-1)}${B('size','أ+',1)}${B('lh','تباعد −',-1)}${B('lh','تباعد +',1)}${B('fav',m.fav.includes(c)?'★ في المفضلة':'☆ للمفضلة',c)}</div>
+ <article class="box page" id="sbk" style="font-size:${m.size}rem;line-height:${m.lh}"><h3>${esc(x.t)}</h3><small>المجلد ${ar(x.v)} — صفحة ${ar(x.g)} تقريباً — ${ar(c+1)} من ${ar(SIRA.length)}</small>
+ ${x.p.map((t,i)=>t[0]==='§'?`<h3 data-p="${i}">${esc(t.slice(1))}</h3>`:`<p data-p="${i}"${t.includes('...')?' class="bayt"':''}>${esc(t)}</p>`).join('')}</article>${nav}`);
+ if(p)requestAnimationFrame(()=>$(`#sbk [data-p="${p}"]`)?.scrollIntoView({block:'start'}))}
+// حفظ موضع القراءة أثناء التمرير
+let st;addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{if(!$('#sbk'))return;const e=[...V.querySelectorAll('#sbk [data-p]')].find(e=>e.getBoundingClientRect().bottom>80);if(e){SB().p=+e.dataset.p;save()}},300)},{passive:true});
 // ---- الورد اليومي
 const AY=[[2,152],[2,153],[2,186],[2,286],[3,139],[3,159],[3,200],[13,28],[14,7],[16,97],[20,114],[29,69],[39,53],[40,60],[49,10],[65,3],[94,5]];
 let count=0;
@@ -74,11 +101,13 @@ V.addEventListener('click',e=>{const b=e.target.closest('.x [data-x]');if(!b)ret
  if(a==='gps')navigator.geolocation.getCurrentPosition(p=>{S.loc=['موقعي الحالي',p.coords.latitude,p.coords.longitude];save();qibla()},()=>alert('تعذر تحديد الموقع (الإذن مرفوض أو غير متاح). يُستخدم موقع المدينة المختارة.'),{timeout:8000});
  else if(a==='cal'){off();window.DeviceOrientationEvent?.requestPermission?.().then(on).catch(()=>{})??on();$('#stat').textContent='حرك الجهاز على شكل رقم 8. إن لم تتحرك البوصلة فالمستشعر غير متاح.'}
  else if(a==='day'){day=add(day,v);track()}else if(a==='pray'){flip('trk',key(day),v);track()}
- else if(a==='ch')sirah(v);else if(a==='fav'){S.sfav=S.sfav||[];S.sfav=S.sfav.includes(v)?S.sfav.filter(x=>x!==v):[...S.sfav,v];sirah(v)}
+ else if(a==='ch')read(v);else if(a==='go')read(...b.dataset.v.split(':').map(Number));else if(a==='idx')sirah();else if(a==='favs')favs();else if(a==='resume')read(SB().c,SB().p)
+ else if(a==='fav'){const m=SB();m.fav=m.fav.includes(v)?m.fav.filter(x=>x!==v):[...m.fav,v];save();b.textContent=m.fav.includes(v)?'★ في المفضلة':'☆ للمفضلة'}
+ else if(a==='size'||a==='lh'){const m=SB(),art=$('#sbk');if(a==='size'){m.size=Math.min(2,Math.max(.9,+(m.size+v*.1).toFixed(2)));art.style.fontSize=m.size+'rem'}else{m.lh=Math.min(3,Math.max(1.6,+(m.lh+v*.2).toFixed(1)));art.style.lineHeight=m.lh}save()}
  else if(a==='done'){flip('wrd',key(new Date),v);wird()}else if(a==='count'){count=Math.min(count+1,v);b.textContent=ar(count)+' / '+ar(v)}
  else if(a==='reset'){count=0;wird()}else if(a==='sura'){off();surah(v)}
  else if(a==='copy')navigator.clipboard.writeText($('.x')?.txt[v]??V.querySelector('.x').txt[v]).then(()=>b.textContent='✓').catch(()=>alert('تعذر النسخ'))});
-V.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.value;$('#sl').innerHTML=rows()}});
+V.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.value;clearTimeout(st);st=setTimeout(()=>{if($('#sl'))$('#sl').innerHTML=results()},250)}});
 const menu=[['🕋 اتجاه القبلة',qibla],['🤲 متابعة الصلاة',()=>{day=new Date;track()}],['📚 السيرة النبوية ﷺ',()=>sirah()],['🌿 الورد اليومي',()=>{count=0;wird()}]];
 function home(){const g=$('.g');if(!document.querySelector('#banner')||!g||g.querySelector('.nx'))return;off();for(const [t,f] of menu){const b=document.createElement('button');b.className='nx';b.textContent=t;b.onclick=f;g.append(b)}}
 new MutationObserver(()=>{if(!$('#dial'))off();home()}).observe(V,{childList:true});home();
@@ -89,7 +118,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .x .box:hover{translate:0 -3px;box-shadow:0 0 14px var(--a)}.x .arch{border-radius:60px 60px 18px 18px}.x .ok{box-shadow:inset 0 0 18px var(--a)}
 .x strong{font-size:2.2rem;color:var(--a)}.x h3{color:var(--a);margin:4px}.x progress{display:block!important;width:100%;height:10px;accent-color:var(--a)}.arch span{font-size:2rem}
 .x .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.x .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}.x .cards:has(section){grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.x .two{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:center}.list,#sl{display:grid;gap:6px;align-self:start}#sl{max-height:55vh;overflow:auto}.page{font-size:1.15rem;line-height:2}.x h2,.x h3,.x button{font-family:Tahoma,sans-serif}.x section:first-child .q{font-family:'Amiri Quran',serif}.x .q{font-family:serif;font-size:1.25rem;line-height:2.2;margin:0}
+.x .two{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:center}.list,#sl{display:grid;gap:6px;align-self:start}.x details .list{max-height:55vh;overflow:auto;margin-top:8px}.x .page p{text-align:justify;margin:6px 0}.x .page p.bayt{text-align:center}.x .page [data-p]{scroll-margin-top:12px}.x .page{animation:xin .45s}.x .page:hover{translate:none}.x article.box{display:block}#sl{max-height:55vh;overflow:auto}.page{font-size:1.15rem;line-height:2}.x h2,.x h3,.x button{font-family:Tahoma,sans-serif}.x section:first-child .q{font-family:'Amiri Quran',serif}.x .q{font-family:serif;font-size:1.25rem;line-height:2.2;margin:0}
 .dial{position:relative;width:min(260px,70vw);aspect-ratio:1;border:6px double var(--a);border-radius:50%;justify-self:center;background:var(--c);box-shadow:0 0 30px var(--a);transition:rotate .25s}
 .dial b,.dial i{position:absolute;inset:8px;text-align:center;color:var(--a);font-style:normal}.dial i{inset:32px;font-size:3rem}
 @keyframes xin{from{opacity:0;translate:0 12px}}button{transition:scale .12s,filter .2s}button:hover{filter:brightness(1.15)}button:active{scale:.96}

@@ -106,7 +106,7 @@ const key=()=>(has('#rz')?'rz':has('#qz')?'qz':has('#an')?'an':has(':scope>.g')?
 v.addEventListener('click',()=>{const k=key();if(k)y[k]=scrollY},true);
 b.onclick=()=>{
   // لو الصفحة فيها زرار رجوع خاص بيها، استخدمه
-  const inner=has('#rz [data-r="go:home"]')||has('#qz [data-go="menu"]')||has('#solo [data-o="out"]')||has('#ez [data-e="menu"]')||(has('#aplay')&&has('#an [data-n^="f:"]'));
+  const inner=has('#rz [data-r="go:home"]')||has('#qz [data-go="menu"]')||has('#solo [data-o="out"]')||has('#ez [data-e="menu"]')||has('.x [data-x="idx"]')||(has('#aplay')&&has('#an [data-n^="f:"]'));
   if(inner)inner.click();
   else if(has('#mushaf'))go('mus');
   else if(has(':scope>h2'))go('azkar');
