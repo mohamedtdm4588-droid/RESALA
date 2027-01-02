@@ -36,8 +36,8 @@ new MutationObserver(decorate).observe(v,{childList:true});
 const P='body.p-set',m=(c,p,o='transparent')=>`color-mix(in srgb,var(${c}) ${p}%,${o})`;
 const card=(sel,d)=>`${P} #v>.k:has(${sel})::before{-webkit-mask-image:${ico(d)};mask-image:${ico(d)}}`;
 const css=LOOK.map(([sw,glow,pat],i)=>`body[data-th="${i}"]{--set-sw:${sw};--set-glow:${glow};--set-pat:${pat}}`).join('')+`
-${P}{background:radial-gradient(ellipse at 50% 0,${m('--set-glow',28)},transparent 60%) fixed,var(--b)}
-${P}::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--a);opacity:.09;-webkit-mask:var(--set-pat) 0 0/70px;mask:var(--set-pat) 0 0/70px}
+html body{background:radial-gradient(ellipse at 50% 0,${m('--set-glow',28)},transparent 60%) fixed,var(--b)}
+html body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--a);opacity:.09;-webkit-mask:var(--set-pat) 0 0/70px;mask:var(--set-pat) 0 0/70px}
 ${P} #scene{display:none}
 ${P} #v{animation:none}
 #sethead{position:relative;display:flex;justify-content:center;align-items:center;gap:18px;height:130px;border-radius:26px;overflow:hidden;border:2px solid var(--a);background:linear-gradient(${m('--set-glow',45,'var(--c)')},var(--c));box-shadow:0 0 22px ${m('--set-glow',45)}}
