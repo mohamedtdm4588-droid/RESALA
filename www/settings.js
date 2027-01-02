@@ -26,6 +26,8 @@ const ico=d=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://w
 
 function decorate(){
  const on=!!v.querySelector('button[onclick^="setTh"]');
+ const u=on&&[...v.querySelectorAll('button')].find(b=>b.textContent.includes('البحث عن تحديث'));
+ if(u&&!u.querySelector('.vb'))u.innerHTML=`<span class="vb">✦ الإصدار ${CFG.version} ✦</span><br>البحث عن تحديث`;
  document.body.classList.toggle('p-set',on);
  if(!on||v.querySelector('#sethead'))return;
  v.insertAdjacentHTML('afterbegin',`<div id="sethead">${mosque}<span class="lan">🏮</span><div class="ttl">⚙ الإعدادات</div><span class="lan">🏮</span></div>`);
@@ -35,6 +37,7 @@ new MutationObserver(decorate).observe(v,{childList:true});
 
 const P='body.p-set',m=(c,p,o='transparent')=>`color-mix(in srgb,var(${c}) ${p}%,${o})`;
 const card=(sel,d)=>`${P} #v>.k:has(${sel})::before{-webkit-mask-image:${ico(d)};mask-image:${ico(d)}}`;
+document.head.insertAdjacentHTML('beforeend','<style>.vb{display:inline-block;margin-bottom:6px;padding:2px 22px;border-radius:30px;border:3px double var(--a);background:var(--a);color:var(--b);font-weight:700;font-size:1.15rem}</style>');
 const css=LOOK.map(([sw,glow,pat],i)=>`body[data-th="${i}"]{--set-sw:${sw};--set-glow:${glow};--set-pat:${pat}}`).join('')+`
 html body{background:radial-gradient(ellipse at 50% 0,${m('--set-glow',28)},transparent 60%) fixed,var(--b)}
 html body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--a);opacity:.09;-webkit-mask:var(--set-pat) 0 0/70px;mask:var(--set-pat) 0 0/70px}

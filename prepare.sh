@@ -1,5 +1,7 @@
 set -e
-V=1.0.${GITHUB_RUN_NUMBER:-0}
+# الإصدار يبدأ من 1.2.0 (آخر إصدار 1.0.61 كان البناء رقم 61)
+N=${GITHUB_RUN_NUMBER:-62}
+V=1.2.$((N>62?N-62:0))
 npm version $V --no-git-tag-version --allow-same-version
 echo "const CFG={repo:'$GITHUB_REPOSITORY',version:'$V'};" > www/config.js
 cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
