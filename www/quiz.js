@@ -481,13 +481,32 @@ v.addEventListener('click',e=>{const b=e.target.closest('#qp button');if(b)A[b.d
 v.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){S[c]=e.target.checked;save()}});
 v.addEventListener('input',e=>{if(e.target.id==='find')found(e.target.value)});
 new MutationObserver(()=>{const g=$('#qz [data-go="levels"]');if(g&&!$('#probtn')){g.insertAdjacentHTML('beforebegin','<button id="probtn">🕌 المسابقة الكبرى</button>');$('#probtn').onclick=menu}}).observe(v,{childList:true,subtree:true});
-document.head.insertAdjacentHTML('beforeend',`<style>
-#qp{text-align:center;padding:14px;border:2px solid #e6c15a;border-radius:24px;background:radial-gradient(circle at top,#0f6b4c,#032a1e);color:#fff6da;box-shadow:0 0 18px #e6c15a88;animation:qpin .35s}
-#qp button,#qp input,#qp textarea,#qp select{background:linear-gradient(#11805b,#064230);color:#fff6da;border:2px solid #e6c15a;border-radius:16px;box-shadow:0 4px 0 #8a6d1f;margin:6px 0;padding:11px;box-sizing:border-box}
-#qp>button,#qp>input,#qp>textarea,#qp>select,#qp #why button{width:100%}#qp button:active{transform:translateY(3px);box-shadow:none}
-#qp .yes{background:#1c9c50}#qp .no{background:#a83232}#qp progress{width:100%;accent-color:#e6c15a}
-#qp .card{border:1px solid #e6c15a;border-radius:16px;padding:10px;margin:8px 0}.orn,#qp .cup{font-size:30px}
-@keyframes qpin{from{opacity:0;transform:translateY(10px)}}</style>`);
+// رسائل القسم بلون الثيم بدلاً من نافذة النظام
+const alert=m=>{document.querySelector('.qp-toast')?.remove();const t=document.createElement('div');t.className='qp-toast';t.setAttribute('role','alert');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+// شخصية كل ثيم بترتيب TH: [المعدن الثاني، زخرفة، نقش الخلفية]. الألوان الأساسية من --a --b --c --t
+const dots=n=>`radial-gradient(var(--qm) 1px,transparent 2px) 0 0/${n}px ${n}px`,
+ lattice=n=>`repeating-linear-gradient(45deg,var(--qm) 0 1px,transparent 1px ${n}px),repeating-linear-gradient(-45deg,var(--qm) 0 1px,transparent 1px ${n}px)`,
+ rings=n=>`repeating-radial-gradient(circle at 50% 0,transparent 0 ${n}px,var(--qm) ${n}px ${n+1}px)`;
+const LOOK=[['#d9ab45','✦',lattice(26)],['#aab4c4','❖',dots(18)],['#e0b85a','★',dots(34)],['#c8803c','✥',lattice(16)],['#d8a8ff','✧',rings(30)],['#ffd65a','✵',lattice(40)],['#a8772f','❀',dots(24)],['#5fd6c8','❋',rings(22)],['#d6a23e','✿',dots(28)]];
+const looks=LOOK.map(([m,o,p],k)=>`body[data-th="${k}"] #qp,body[data-th="${k}"] .qp-toast{--qm2:${m};--qm:color-mix(in srgb,${m} 22%,transparent)}body[data-th="${k}"] #qp{--qpat:${p}}body[data-th="${k}"] #qp::before,body[data-th="${k}"] #qp::after{content:'${o}'}`).join('');
+document.head.insertAdjacentHTML('beforeend',`<style>${looks}
+#qp{position:relative;isolation:isolate;text-align:center;padding:18px 14px;border:3px double var(--a);border-radius:26px;background:var(--qpat),var(--c);color:var(--t);box-shadow:inset 0 0 0 4px var(--c),inset 0 0 0 5px var(--qm2);animation:qpin .35s,qpglow 4s ease-in-out infinite alternate;transition:background-color .5s,color .5s,border-color .5s}
+#qp::before,#qp::after{position:absolute;top:10px;font-size:22px;color:var(--qm2);animation:qpstar 3s ease-in-out infinite alternate;pointer-events:none}#qp::before{right:16px}#qp::after{left:16px;animation-delay:-1.5s}
+#qp h2,#qp h3{color:var(--a)}#qp small{color:var(--t)}#qp .orn{animation:qpsway 4s ease-in-out infinite alternate}
+#qp button,#qp input,#qp textarea,#qp select{background:linear-gradient(var(--c),var(--b));color:var(--t);border:2px solid var(--a);border-radius:16px;box-shadow:0 4px 0 var(--qm2);margin:6px 0;padding:11px;box-sizing:border-box;transition:transform .15s,box-shadow .25s,background-color .5s,color .5s,border-color .5s}
+#qp>button,#qp>input,#qp>textarea,#qp>select,#qp #why button{width:100%}#qp button{cursor:pointer;font-weight:700}
+#qp button:hover:enabled{transform:translateY(-2px);box-shadow:0 5px 0 var(--qm2),0 0 14px var(--a)}#qp button:active:enabled{transform:translateY(3px) scale(.98);box-shadow:none}
+#qp :focus-visible{outline:3px solid var(--qm2);outline-offset:2px}#qp input::placeholder,#qp textarea::placeholder{color:var(--t);opacity:.65}
+#qp input[type=checkbox]{accent-color:var(--a)}
+#qp .g button{animation:qpcard .4s ease backwards}#qp .g button:nth-child(2n){animation-delay:.08s}#qp .g button:nth-child(3n){animation-delay:.16s}
+#qp .yes{background:#17733c;color:#fff;border-color:#7be3a2}#qp .no{background:#9d2a2a;color:#fff;border-color:#ff9d9d}
+#qp progress{width:100%;height:12px;appearance:none;border:1px solid var(--a);border-radius:9px;background:var(--b);overflow:hidden}#qp progress::-webkit-progress-bar{background:var(--b)}#qp progress::-webkit-progress-value{background:linear-gradient(90deg,var(--qm2),var(--a));transition:width .6s}
+#qp .card{border:1px solid var(--a);border-radius:16px;padding:10px;margin:8px 0;background:var(--b);box-shadow:0 3px 10px var(--qm);animation:qpcard .4s ease backwards}.orn,#qp .cup{font-size:30px}
+.qp-toast{position:fixed;left:16px;right:16px;bottom:110px;max-width:420px;margin:auto;z-index:99;padding:14px;text-align:center;border:2px solid var(--a);border-radius:18px;background:var(--c);color:var(--t);box-shadow:0 0 18px var(--qm2);animation:qpcard .3s}
+@keyframes qpin{from{opacity:0;transform:translateY(10px)}}@keyframes qpcard{from{opacity:0;translate:0 14px}}@keyframes qpglow{from{filter:drop-shadow(0 0 2px var(--a))}to{filter:drop-shadow(0 0 9px var(--qm2))}}@keyframes qpstar{from{opacity:.4;rotate:-15deg}to{opacity:1;rotate:15deg}}@keyframes qpsway{from{rotate:-2deg}to{rotate:2deg}}
+body.lx-off #qp,body.lx-off #qp *,body.lx-off #qp::before,body.lx-off #qp::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#qp,#qp *,#qp::before,#qp::after{animation:none!important;transition:none!important}}
+</style>`);
 })();
 
 }
