@@ -81,5 +81,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes mfade{from{opacity:0}}@keyframes mslide{from{opacity:0;transform:translateY(-10px)}}
 @media(prefers-reduced-motion:reduce){#mu *{animation:none!important}}
 </style>`);
+window.mushafOpen=(p,a)=>{go('mus');turn(p);sel=a;render()};
 const oldGo=go;go=p=>{oldGo(p);if(p==='mus'){panel='';sel=null;render(true)}};
 })();

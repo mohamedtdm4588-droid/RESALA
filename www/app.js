@@ -53,6 +53,7 @@ async function runTimers(){T.forEach(clearTimeout);T=[];const now=Date.now();
   const old=await L.getPending();if(old.notifications.length)await L.cancel(old);
   const list=[];for(let d=0;d<7;d++)for(const [n,t] of times(new Date(now+d*864e5)))if(t>now)list.push({title:'حان وقت صلاة '+n,body:'حي على الصلاة',channelId:'adhan'+adN(),schedule:{at:t,allowWhileIdle:true}});
   if(S.dh)for(let i=1;i<=300;i++){const [z,id]=ZV[Math.random()*ZV.length|0];list.push({title:'ذكر',body:z,channelId:'zikr'+id,schedule:{at:new Date(now+i*S.mins*6e4),allowWhileIdle:true}})}
+  if(window.khList)list.push(...await khList(L));
   if(window.remList){await remChannel(L);list.push(...await remList(L))}
   await L.schedule({notifications:list.map((x,i)=>({id:i+1,...x}))});return}
  if(S.dh)T.push(setTimeout(function z(){new Notification('ذكر',{body:rnd()});T.push(setTimeout(z,S.mins*6e4))},S.mins*6e4));
