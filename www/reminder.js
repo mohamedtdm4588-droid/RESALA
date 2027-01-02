@@ -73,7 +73,7 @@ function section(){
  <label class="rsw"><span>🎵 اختيار الصوت</span><select data-r="tone" ${R.on&&R.sound?'':'disabled'}>${Object.entries(TONES).map(([k,t])=>`<option value="${k}" ${k===R.tone?'selected':''}>${t[0]}</option>`).join('')}</select></label>
  <div class="rstat" aria-live="polite"></div>
  <div class="rbtns"><button data-ra="test">🔔 تجربة الإشعار</button><button data-ra="hear">▶ تجربة الصوت</button><button data-ra="ask" hidden>السماح</button></div>
- <small>${mobile?'تصل التذكيرات والتطبيق مغلق، وهي مجدولة لسبعة أيام قادمة، فافتح التطبيق مرة كل أسبوع على الأقل. بعض الهواتف تؤخرها لتوفير البطارية. الوضع الصامت وعدم الإزعاج وإعدادات قنوات الإشعارات في الهاتف تتحكم في الصوت.':'تعمل ما دام البرنامج مفتوحاً أو مصغّراً بجوار الساعة. بعد «خروج» أو إطفاء الجهاز لن تصل. صوت التذكير يشغله البرنامج، فلا يكتمه «عدم الإزعاج» في ويندوز؛ استخدم زر كتم الصوت هنا.'}</small></div>`;
+ <p class="rnote">${mobile?'تصل التذكيرات والتطبيق مغلق، وهي مجدولة لسبعة أيام قادمة، فافتح التطبيق مرة كل أسبوع على الأقل. بعض الهواتف تؤخرها لتوفير البطارية. الوضع الصامت وعدم الإزعاج وإعدادات قنوات الإشعارات في الهاتف تتحكم في الصوت.':'تعمل ما دام البرنامج مفتوحاً أو مصغّراً بجوار الساعة. بعد «خروج» أو إطفاء الجهاز لن تصل. صوت التذكير يشغله البرنامج، فلا يكتمه «عدم الإزعاج» في ويندوز؛ استخدم زر كتم الصوت هنا.'}</p></div>`;
 }
 async function status(){
  const el=v.querySelector('#rem');if(!el)return;const s=await permission();
@@ -111,7 +111,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rsw input:checked+i{background:var(--a);box-shadow:0 0 12px var(--a)}.rsw input:checked+i::after{inset-inline-start:22px;background:var(--c)}
 .rsw input:focus-visible+i{outline:2px solid var(--t);outline-offset:2px}
 .rsw input[type=number]{width:70px;padding:6px;text-align:center}.rsw select{padding:6px 10px}
-.rlist{transition:opacity .35s}.rlist.off{opacity:.4}.rstat{margin:8px 0}.rbtns{display:flex;flex-wrap:wrap;gap:8px}
+.rnote{font-size:.8rem}.rlist{transition:opacity .35s}.rlist.off{opacity:.4}.rstat{margin:8px 0}.rbtns{display:flex;flex-wrap:wrap;gap:8px}
 @keyframes rin{from{opacity:0;translate:0 12px}}
 @media(prefers-reduced-motion:reduce){#rem,#rem *,#rem i::after{animation:none!important;transition:none!important}}
 </style>`);

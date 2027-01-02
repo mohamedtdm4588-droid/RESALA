@@ -6,7 +6,7 @@ const first=QURAN.map((s,i)=>A.findIndex(a=>a.s===i)+1);
 const at=(list,id)=>{let i=list.length-1;while(list[i]>id)i--;return i+1};
 const name=i=>QURAN[i][0];
 // الورق والزخرفة لكل ثيم بترتيب TH
-const PAPER=[['#fbf5e3','#e9c768','#1f7a52'],['#fffdf6','#d9b96a','#b8975a'],['#f4f7ff','#e9c768','#4f8cff'],['#ecd9b0','#c98a46','#8a5a2b'],['#fbf6ff','#e9c768','#b46cff'],['#fbf3da','#f0c75a','#ffd86b'],['#fdf3da','#b8904a','#9a6b2f'],['#f0fbf9','#e9c768','#22c3b8']];
+const PAPER=[['#fbf5e3','#e9c768','#1f7a52'],['#fffdf6','#d9b96a','#b8975a'],['#f4f7ff','#e9c768','#4f8cff'],['#ecd9b0','#c98a46','#8a5a2b'],['#fbf6ff','#e9c768','#b46cff'],['#fbf3da','#f0c75a','#ffd86b'],['#fdf3da','#b8904a','#9a6b2f'],['#f0fbf9','#e9c768','#22c3b8'],['#fff5f8','#d98aa8','#e0457e']];
 const COL=['#e5484d','#3b82f6','#f5b301','#22a06b','#a855f7'];
 const B=S.mb||(S.mb=[]);
 let page=1,sel=null,panel='',x0=null,y0=0;
